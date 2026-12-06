@@ -184,3 +184,13 @@ JetBrains Marketplace verification flags `Lexer.getTokenNames()` (in `QuintLexer
 - The separate parse/source-map and typecheck commands can share expression IDs only for the exact same pinned immutable input. Synthetic nodes can share a span; source columns/indices use code points. See the executable capability probe before implementing expression assistance.
 
 - ParsingTestCase uses the capitalized test name (`Simple.qnt` plus `Simple.txt`). Keep fixture filename casing identical: macOS can hide this mismatch, while clean Linux CI fails before parsing.
+
+## Quint 0.35 compatibility
+
+- Regenerate the embedded grammar with `python3 ci/sync-quint-grammar.py --write`. The script validates the pinned upstream checksum and retains Java diagnostic actions, hidden trivia and EOF line comments.
+- Module declarations now sit under `moduleItem`; doc comments are separate items, including immediately before `}`. Keep declaration lookup at the module's direct-item level.
+- `invariant` and `observation` are contextual qualifiers and remain legal identifiers. Highlight their qualifier PSI, and preserve declaration completion for operators or values using those names.
+- ANTLR inserts synthetic terminal tokens with `tokenIndex == -1` during recovery. They have no corresponding PsiBuilder input token. Advancing the builder for an inserted token shifts every following declaration. `QuintCompatibilityTest.testErrorAfterDocCommentDoesNotHideLaterDeclarations` covers a missing colon.
+- JUnit3 fixture setup does not turn `Assume.assumeTrue` into a skipped Gradle test. Exclude opt-in real-CLI classes when the executable is absent, and let the required `realCliTest` task validate its presence and version.
+- Platform Plugin 2.12 instrumentation can retain class files removed from compiler output. Renaming `documentedDeclaration` left an obsolete nested parser class in the ZIP. `cleanInstrumentedClasses` removes the shared instrumentation output before either instrumentation task checks its inputs.
+- Plugin Verifier 1.411 uses the global downloaded-plugin repository in offline mode, including unrelated cached plugins. Normal verification avoids loading that repository. Gradle source tests can still run offline.

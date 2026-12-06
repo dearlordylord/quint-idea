@@ -6,6 +6,7 @@ import com.dearlordylord.quint.idea.annotator.QuintFieldNode
 import com.dearlordylord.quint.idea.annotator.QuintTypeFormatter
 import com.dearlordylord.quint.idea.psi.QuintPsiShape
 import com.dearlordylord.quint.idea.psi.QuintPsiUtils
+import com.dearlordylord.quint.idea.parser.QuintParser
 import com.dearlordylord.quint.idea.references.QuintRecordTypeResolver
 import com.dearlordylord.quint.idea.references.QuintScopeResolver
 import com.intellij.codeInsight.completion.*
@@ -37,10 +38,18 @@ class QuintCompletionContributor : CompletionContributor() {
             result: CompletionResultSet
         ) {
             val dotContext = isDotContext(parameters.position)
+            val scopePosition = parameters.originalPosition ?: parameters.position
+            val declarations = QuintScopeResolver.findVisibleSymbols(parameters.position, scopePosition)
+            val qualifiedId = QuintPsiShape.enclosingRule(parameters.position, QuintParser.RULE_qualId, 6)
+            val namespace = qualifiedId?.let {
+                parameters.editor.document.charsSequence.subSequence(it.textRange.startOffset, parameters.offset)
+                    .toString().substringBeforeLast("::", "")
+            }.orEmpty().let { if (it.isEmpty()) "" else "$it::" }
 
-            if (!dotContext) {
+            if (!dotContext && namespace.isEmpty()) {
                 // Keywords
                 for (keyword in QuintVocabulary.KEYWORDS) {
+                    if (keyword in QuintVocabulary.PROPERTY_QUALIFIERS && declarations.any { it.name == keyword }) continue
                     result.addElement(
                         LookupElementBuilder.create(keyword)
                             .bold()
@@ -66,8 +75,7 @@ class QuintCompletionContributor : CompletionContributor() {
                             .withTailText("  ${info.signature}", true)
                     )
                 }
-            } else {
-                // Dot-callable keywords (and, or, iff, implies)
+            } else if (dotContext) {
                 for (keyword in QuintVocabulary.DOT_CALLABLE_KEYWORDS) {
                     result.addElement(
                         LookupElementBuilder.create(keyword)
@@ -87,12 +95,15 @@ class QuintCompletionContributor : CompletionContributor() {
             }
 
             // Builtin operators — shown in both contexts
-            for ((name, info) in QuintVocabulary.BUILTIN_OPERATORS) {
-                result.addElement(
-                    LookupElementBuilder.create(name)
-                        .withTypeText(info.category)
-                        .withTailText("  ${info.signature}", true)
-                )
+            if (namespace.isEmpty()) {
+                for ((name, info) in QuintVocabulary.BUILTIN_OPERATORS) {
+                    if (name in QuintVocabulary.DOT_CALLABLE_KEYWORDS) continue
+                    result.addElement(
+                        LookupElementBuilder.create(name)
+                            .withTypeText(info.category)
+                            .withTailText("  ${info.signature}", true)
+                    )
+                }
             }
 
             // Scope-aware declarations
@@ -100,17 +111,16 @@ class QuintCompletionContributor : CompletionContributor() {
             // parameters.position is in a copy file (with dummy identifier) that lacks VFS parent.
             val existingNames = QuintVocabulary.BUILTIN_OPERATORS.keys +
                 QuintVocabulary.BUILTIN_VALUES.keys +
-                QuintVocabulary.KEYWORDS +
+                (QuintVocabulary.KEYWORDS - QuintVocabulary.PROPERTY_QUALIFIERS) +
                 QuintVocabulary.TYPE_KEYWORDS
-            val scopePosition = parameters.originalPosition ?: parameters.position
-            val declarations = QuintScopeResolver.findVisibleSymbols(parameters.position, scopePosition)
+            val declarationResult = result.withPrefixMatcher(result.prefixMatcher.prefix.removePrefix(namespace))
             for (symbol in declarations) {
                 val decl = symbol.declaration
-                val name = symbol.name
-                if (name in existingNames) continue
+                if (symbol.name in existingNames || !symbol.name.startsWith(namespace)) continue
+                val name = symbol.name.removePrefix(namespace)
                 val qualifier = QuintPsiUtils.getDeclarationQualifier(decl) ?: ""
                 if (dotContext && !QuintVocabulary.isDotCallableQualifier(qualifier)) continue
-                result.addElement(LookupElementBuilder.create(name).withTypeText(qualifier))
+                declarationResult.addElement(LookupElementBuilder.create(name).withTypeText(qualifier))
             }
         }
     }

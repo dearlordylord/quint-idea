@@ -4,6 +4,7 @@ import com.intellij.psi.tree.IElementType
 import com.intellij.psi.tree.TokenSet
 
 object QuintTokenTypes {
+    @JvmField val LEADS_TO = IElementType("LEADS_TO", QuintLanguage.INSTANCE)
     @JvmField val COMMENT = IElementType("COMMENT", QuintLanguage.INSTANCE)
     @JvmField val LINE_COMMENT = IElementType("LINE_COMMENT", QuintLanguage.INSTANCE)
     @JvmField val DOCCOMMENT = IElementType("DOCCOMMENT", QuintLanguage.INSTANCE)

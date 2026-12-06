@@ -1,6 +1,6 @@
 # Quint IntelliJ IDEA Plugin
 
-Language support for [Quint](https://github.com/informalsystems/quint), a specification language for distributed systems and protocols.
+Language support for [Quint](https://github.com/quint-co/quint), a specification language for distributed systems and protocols.
 
 Targets **IntelliJ IDEA Community Edition 2025.1**, verified with Plugin Verifier against that release.
 
@@ -53,14 +53,17 @@ Targets **IntelliJ IDEA Community Edition 2025.1**, verified with Plugin Verifie
 
 ### Execution
 
-- Native **Quint** run configurations for `quint test` and `quint run`, with module, initializer/step and limits (TypeScript backend)
+- Native **Quint** configurations for `quint test`, `quint run`, and `quint verify`
+- Test/Run backend selection between TypeScript and Rust, random seeds, and ITF trace output
+- Run/Verify use declared invariants by default; select names to replace them or disable checking. Observation search accepts one name or expression per line.
+- Verify backends include Apalache, TLC, and Veil. Veil offers model checking, inductive invariants, bounded symbolic checking, invariant synthesis, and Lean proof files.
+- Backend-specific settings appear when selected. Quint provisions external backends on first use; Apalache requires Java 21 or newer.
 - Gutter entry points for supported test declarations and modules with `init`/`step`
 - Standard Run console, exit status and Stop; project disposal terminates owned processes
 - Execution uses **saved files**. Save changes before running. This differs from typechecking, which captures unsaved documents.
 
 ## Planned
 
-- **Verification configurations** — `quint verify` and its backend workflow
 - **Expression types** — chained receivers require coherent compiler source mapping; see [capability investigation](docs/compiler/expression-types.md)
 - **Destructuring patterns** — resolve names in `val (a, b) = ...`
 
@@ -89,14 +92,17 @@ On macOS with Homebrew: `export JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/o
 
 ### Required real CLI gate
 
-The external test CLI is pinned to Quint **0.32.0** in `ci/quint-test-toolchain.properties`. The plugin build does not require Node.js/npm. Provision the CLI separately, then run:
+The editor grammar and external test CLI target Quint **0.35.0**. Older CLI versions do not support the new property declarations and verification flags. The plugin build does not require Node.js/npm. Provision the CLI separately, then run:
 
 ```
 QUINT_TEST_EXECUTABLE=/absolute/path/to/quint ./gradlew realCliTest --no-daemon
 QUINT_TEST_EXECUTABLE=/absolute/path/to/quint python3 ci/probe-expression-types.py
+python3 ci/sync-quint-grammar.py --self-test
 ```
 
-`realCliTest` fails when the executable is missing, relative, non-executable or has a different version. Source/editor fixtures remain usable without it. The real gate includes import snapshots, unsaved dependencies, diagnostic remapping, native test/run launch and cancellation. CI provisions the pinned CLI and runs the same gate plus plugin verification; Node is used only to install that external CLI.
+`realCliTest` fails when the executable is missing, relative, non-executable or has a different version. Source/editor fixtures remain usable without it. The real gate includes import snapshots, unsaved dependencies, diagnostic remapping, property declarations, native execution, observation results, trace export, and cancellation. Its native TLC fixture checks a finite model and a violated invariant. On first use, Quint downloads its Apalache distribution for TLC; this gate needs Java 21 and network access. CI runs the same gate plus plugin verification; Node is used only to install the external CLI. Veil and Lean proof execution require separate backend setup and are not exercised by the gate.
+
+The grammar check downloads the pinned official `Quint.g4`, verifies its checksum, and applies the Java and editor adaptations. Use `--write` to regenerate it. When updating Quint, review the release and checksum in `ci/quint-grammar.sha256` together with `ci/quint-test-toolchain.properties`. A downloaded source can be supplied with `--upstream /path/to/Quint.g4` for offline checks.
 
 ### Troubleshooting
 

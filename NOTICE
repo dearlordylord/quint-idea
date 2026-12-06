@@ -4,8 +4,8 @@ Third-Party Notices
 This project includes modified and vendored third-party components:
 
 1. Quint Grammar (Quint.g4)
-   - Source: https://github.com/informalsystems/quint
-   - Commit: a60cc3b6ac006ce67c495619c9dd252ec62c9e27
+   - Source: https://github.com/quint-co/quint
+   - Version: v0.35.0 (checksum in ci/quint-grammar.sha256)
    - License: Apache License 2.0 (see vendor/LICENSE-quint-grammar.txt)
    - Copyright: Informal Systems, 2021-2025
    - Modifications: Adapted for Java target (removed TypeScript actions,

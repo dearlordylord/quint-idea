@@ -140,8 +140,8 @@ public abstract class ANTLRParserAdaptor implements PsiParser {
 
     private void walkTree(ParseTree tree, PsiBuilder builder, List<RuleIElementType> ruleTypes) {
         if (tree instanceof TerminalNode) {
-            // Terminal: advance the PsiBuilder lexer to consume this token
-            if (((TerminalNode) tree).getSymbol().getType() != Token.EOF) {
+            Token token = ((TerminalNode) tree).getSymbol();
+            if (token.getType() != Token.EOF && token.getTokenIndex() >= 0) {
                 builder.advanceLexer();
             }
         } else if (tree instanceof ParserRuleContext) {

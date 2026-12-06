@@ -20,6 +20,7 @@ jobs:
           npm install --global "@informalsystems/quint@$version"
           echo "QUINT_TEST_EXECUTABLE=$(command -v quint)" >> "$GITHUB_ENV"
       - run: python3 ci/probe-expression-types.py
+      - run: python3 ci/sync-quint-grammar.py --self-test
       - run: ./gradlew check realCliTest verifyPlugin --no-daemon
       - uses: actions/upload-artifact@v4
         if: always()

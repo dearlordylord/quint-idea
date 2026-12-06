@@ -126,12 +126,6 @@ object QuintPsiShape {
     fun nameNodes(importMod: PsiElement): List<PsiElement> =
         directChildrenOfRule(importMod, QuintParser.RULE_name)
 
-    fun documentedDeclarations(module: PsiElement): List<PsiElement> =
-        directChildrenOfRule(module, QuintParser.RULE_documentedDeclaration)
-
-    fun declarationNodes(documentedDeclaration: PsiElement): List<PsiElement> =
-        directChildrenOfRule(documentedDeclaration, QuintParser.RULE_declaration)
-
     fun parameterNodes(parent: PsiElement): List<PsiElement> =
         directChildrenOfRule(parent, QuintParser.RULE_parameter)
 

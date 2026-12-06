@@ -1,15 +1,22 @@
 # Changelog
 
 ## [Unreleased]
+
+## [0.6.0]
 ### Added
+- Quint 0.35 grammar with contextual invariant/observation declarations, leadsTo, and trailing module doc comments
+- Property-aware simulation, TypeScript/Rust backend selection, seeded ITF traces, and Apalache/TLC/Veil verification configurations
+- Reproducible grammar synchronization with a checksum-pinned upstream source and drift controls
 - Check Current Quint File and checking status actions, with a background-checking toggle
 - Native saved-file test/run configurations, conservative gutter entry points, console output and Stop
 - Instantiated module members, explicit exports, deep qualified names and match branch binders in source intelligence
 - Inline/imported record annotation assistance and field navigation through declaration provenance
-- Pinned Quint 0.32.0 CLI fixtures and automated JDK 21 checks with IDEA Community 2025.1 compatibility verification
+- Pinned Quint 0.35.0 CLI fixtures and automated JDK 21 checks with IDEA Community 2025.1 compatibility verification
 - Expression-type capability investigation for calls and nested records, including Unicode/CRLF; implementation is tracked separately in #9
 
 ### Fixed
+- Contextual keyword names retain declaration completion and property qualifiers receive context-aware highlighting
+- Failed external checks preserve the reason from CLI JSON output; ordinary tests exclude opt-in CLI fixtures when no executable is supplied
 - Typecheck now captures reachable unsaved imports in isolated workspaces instead of mirroring only siblings
 - Analysis freshness includes dependencies, import identities, executable changes and request ordering
 - Missing executable, malformed/empty output and timeout no longer appear as clean checks

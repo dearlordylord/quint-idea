@@ -25,7 +25,6 @@ object QuintPsiUtils {
     val QUALIFIER_RULE: RuleIElementType get() = ruleTypes[QuintParser.RULE_qualifier]
     val QUAL_ID_RULE: RuleIElementType get() = ruleTypes[QuintParser.RULE_qualId]
     val EXPR_RULE: RuleIElementType get() = ruleTypes[QuintParser.RULE_expr]
-    val DOCUMENTED_DECLARATION_RULE: RuleIElementType get() = ruleTypes[QuintParser.RULE_documentedDeclaration]
     val INSTANCE_MOD_RULE: RuleIElementType get() = ruleTypes[QuintParser.RULE_instanceMod]
     val NORMAL_CALL_NAME_RULE: RuleIElementType get() = ruleTypes[QuintParser.RULE_normalCallName]
     val PARAMETER_RULE: RuleIElementType get() = ruleTypes[QuintParser.RULE_parameter]
@@ -42,13 +41,9 @@ object QuintPsiUtils {
         return findChildrenOfRule(file, QuintParser.RULE_module)
     }
 
-    /**
-     * Find all declaration elements within a parent element.
-     */
     fun findDeclarations(parent: PsiElement): List<PsiElement> {
-        val documented = findChildrenOfRule(parent, QuintParser.RULE_documentedDeclaration)
-        return documented.flatMap { docDecl ->
-            findChildrenOfRule(docDecl, QuintParser.RULE_declaration)
+        return QuintPsiShape.directChildrenOfRule(parent, QuintParser.RULE_moduleItem).flatMap { item ->
+            QuintPsiShape.directChildrenOfRule(item, QuintParser.RULE_declaration)
         }
     }
 
