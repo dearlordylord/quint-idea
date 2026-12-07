@@ -37,7 +37,8 @@ class QuintCliToolRunner(
                 throw QuintToolFailure(QuintCheckingStatus.FAILED, "Invalid Quint output: ${e.message}")
             }
             if (result.stage.isBlank() || (output.exitCode == 0 && result.modules.isEmpty()) || (output.exitCode != 0 && result.errors.isEmpty())) {
-                throw QuintToolFailure(QuintCheckingStatus.FAILED, "Quint check failed (exit ${output.exitCode}): ${output.stderr.take(500)}")
+                val reason = result.message?.takeIf { it.isNotBlank() } ?: output.stderr
+                throw QuintToolFailure(QuintCheckingStatus.FAILED, "Quint check failed (exit ${output.exitCode}): ${reason.take(500)}")
             }
             return result
         } finally {

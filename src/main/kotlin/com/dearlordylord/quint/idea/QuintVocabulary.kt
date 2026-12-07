@@ -3,8 +3,9 @@ package com.dearlordylord.quint.idea
 object QuintVocabulary {
     data class BuiltinInfo(val signature: String, val category: String)
 
+    val PROPERTY_QUALIFIERS = setOf("invariant", "observation")
     val DOT_CALLABLE_QUALIFIERS = setOf("def", "pure def", "action", "run", "temporal", "nondet")
-    val DOT_CALLABLE_KEYWORDS = listOf("and", "or", "iff", "implies")
+    val DOT_CALLABLE_KEYWORDS = listOf("and", "or", "iff", "implies", "leadsTo")
 
     val KEYWORDS = listOf(
         "module", "import", "export", "from", "as",
@@ -12,8 +13,8 @@ object QuintVocabulary {
         "val", "def", "pure", "action", "run", "temporal", "nondet",
         "if", "else", "match",
         "and", "or", "all", "any",
-        "iff", "implies"
-    )
+        "iff", "implies", "leadsTo"
+    ) + PROPERTY_QUALIFIERS
 
     val TYPE_KEYWORDS = listOf(
         "int", "str", "bool", "Set", "List", "Map", "Rec", "Tup"
@@ -76,6 +77,7 @@ object QuintVocabulary {
         "ilte" to BuiltinInfo("(int, int) => bool", "integer"),
         "igte" to BuiltinInfo("(int, int) => bool", "integer"),
         "always" to BuiltinInfo("(bool) => bool", "temporal"),
+        "leadsTo" to BuiltinInfo("(bool, bool) => bool", "temporal"),
         "eventually" to BuiltinInfo("(bool) => bool", "temporal"),
         "next" to BuiltinInfo("(a) => a", "temporal"),
         "orKeep" to BuiltinInfo("(bool, a) => bool", "temporal"),

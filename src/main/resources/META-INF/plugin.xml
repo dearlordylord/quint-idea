@@ -3,10 +3,10 @@
     <name>Quint</name>
     <vendor>dearlordylord</vendor>
     <description><![CDATA[
-Language support for the <a href="https://github.com/informalsystems/quint">Quint</a> specification language.
+Language support for the <a href="https://github.com/quint-co/quint">Quint</a> specification language.
 
 <ul>
-  <li>Syntax highlighting</li>
+  <li>Quint 0.35 syntax, including invariant and observation declarations</li>
   <li>Code completion (keywords, scope-aware identifiers, qualified references)</li>
   <li>Go-to-definition and Find Usages</li>
   <li>Type information on hover (Quick Documentation)</li>
@@ -14,7 +14,12 @@ Language support for the <a href="https://github.com/informalsystems/quint">Quin
   <li>Auto-indent and Reformat Code</li>
   <li>Code folding, brace matching, commenting</li>
   <li>Diagnostics via <code>quint typecheck</code> external annotator</li>
+  <li>Saved-file Test and Run configurations with TypeScript/Rust backends and ITF traces</li>
+  <li>Verify configurations for Apalache, TLC, and Veil</li>
 </ul>
+Compiler-backed features require an external Quint executable. Compatibility is tested
+with Quint 0.35.0 and IntelliJ IDEA Community 2025.1. Verification backends may require
+additional setup; Veil solver and Lean proof execution are not part of the automated test gate.
 ]]></description>
 
     <depends>com.intellij.modules.platform</depends>
@@ -34,6 +39,7 @@ Language support for the <a href="https://github.com/informalsystems/quint">Quin
             implementationClass="com.dearlordylord.quint.idea.parser.QuintParserDefinition"/>
 
         <!-- Syntax highlighting -->
+        <annotator language="Quint" implementationClass="com.dearlordylord.quint.idea.highlighting.QuintPropertyAnnotator"/>
         <lang.syntaxHighlighterFactory
             language="Quint"
             implementationClass="com.dearlordylord.quint.idea.highlighting.QuintSyntaxHighlighterFactory"/>

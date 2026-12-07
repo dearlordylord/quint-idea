@@ -14,6 +14,52 @@ class QuintRealCliTest : BasePlatformTestCase() {
     private lateinit var directory: File
     private var originalExecutable = ""
 
+    fun testMachineReadableFailureWithoutSourceDiagnostics() {
+        val root = source("failure.qnt", "module failure { val x = 1 }")
+        val script = source("failure.sh", """#!/bin/sh
+            previous=''
+            for argument in "${'$'}@"; do
+              if [ "${'$'}previous" = '--out' ]; then
+                printf '%s' '{"stage":"typechecking","errors":[],"message":"Required tool is unavailable"}' > "${'$'}argument"
+              fi
+              previous="${'$'}argument"
+            done
+            exit 1
+        """.trimIndent())
+        assertTrue(script.setExecutable(true))
+        try {
+            QuintCliToolRunner(script.path).typecheck(root.path)
+            fail("A process failure without source diagnostics must fail checking")
+        } catch (failure: QuintToolFailure) {
+            assertEquals(QuintCheckingStatus.FAILED, failure.status)
+            assertTrue(failure.message.orEmpty().contains("Required tool is unavailable"))
+        }
+    }
+
+    fun testPinnedCompilerAcceptsPropertyDeclarationsAndFinalDocComment() {
+        val root = source("properties.qnt", """
+            module properties {
+              var x: int
+              action init = x' = 0
+              action step = x' = x + 1
+              invariant safe = x >= 0
+              observation reached = x == 2
+              temporal progress = (x == 0) leadsTo (x == 2)
+              /// Trailing documentation.
+            }
+        """.trimIndent())
+        val result = check(root)
+        assertTrue(result.errors.toString(), result.errors.isEmpty())
+        assertEquals("invariant", result.modules.single().declarations.first { it.name == "safe" }.qualifier)
+        assertEquals("observation", result.modules.single().declarations.first { it.name == "reached" }.qualifier)
+        val vf = LocalFileSystem.getInstance().refreshAndFindFileByIoFile(root)!!
+        val psi = com.intellij.psi.PsiManager.getInstance(project).findFile(vf)!!
+        QuintTypeCache.update(vf, result)
+        val declaration = com.intellij.psi.util.PsiTreeUtil.findChildrenOfType(psi, com.dearlordylord.quint.idea.psi.QuintNamedElement::class.java).first { it.name == "safe" }
+        val doc = com.dearlordylord.quint.idea.documentation.QuintDocumentationProvider().generateDoc(declaration, null)!!
+        assertTrue(doc.contains("invariant") && doc.contains("bool"))
+    }
+
     override fun setUp() {
         Assume.assumeTrue("Real CLI fixtures require QUINT_TEST_EXECUTABLE", !System.getenv("QUINT_TEST_EXECUTABLE").isNullOrBlank())
         super.setUp()

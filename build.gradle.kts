@@ -60,6 +60,12 @@ tasks.named("compileKotlin") {
     dependsOn("generateLexer", "generateGrammarSource")
 }
 
+val cleanInstrumentedClasses by tasks.registering(Delete::class) {
+    delete(layout.buildDirectory.dir("instrumented"))
+}
+tasks.named("instrumentCode") { dependsOn(cleanInstrumentedClasses) }
+tasks.named("instrumentTestCode") { dependsOn(cleanInstrumentedClasses) }
+
 // Prevent ANTLR runtime from leaking into the IntelliJ plugin classpath as a transitive dependency
 configurations {
     implementation {
@@ -98,7 +104,25 @@ intellijPlatform {
     publishing {
         token = providers.environmentVariable("PUBLISH_TOKEN")
     }
+    providers.environmentVariable("QUINT_IDEA_SIGNING_DIR").orNull?.let { directory ->
+        signing {
+            privateKeyFile = file("$directory/private.pem")
+            certificateChainFile = file("$directory/chain.crt")
+        }
+    }
 }
+
+val requireSigning by tasks.registering {
+    doLast {
+        val directory = providers.environmentVariable("QUINT_IDEA_SIGNING_DIR").orNull
+        require(directory != null && file("$directory/private.pem").isFile && file("$directory/chain.crt").isFile) {
+            "Set QUINT_IDEA_SIGNING_DIR to a directory containing private.pem and chain.crt"
+        }
+    }
+}
+tasks.named("signPlugin") { dependsOn(requireSigning) }
+tasks.named("verifyPluginSignature") { dependsOn("signPlugin") }
+tasks.named("publishPlugin") { dependsOn("verifyPluginSignature") }
 
 // The plugin and source fixtures do not require Node/npm. This optional gate exercises
 // a separately installed, version-pinned Quint CLI and fails when it is unavailable.
@@ -120,6 +144,7 @@ tasks.test {
     environment("QUINT_TEST_EXECUTABLE", quintTestExecutable.orElse("").get())
     mustRunAfter(validateQuintTestToolchain)
     if (!quintTestExecutable.orNull.isNullOrBlank()) dependsOn(validateQuintTestToolchain)
+    else exclude("**/*RealCliTest.class")
 }
 tasks.register("realCliTest") {
     group = "verification"

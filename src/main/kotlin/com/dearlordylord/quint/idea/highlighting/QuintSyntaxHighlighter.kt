@@ -62,7 +62,7 @@ class QuintSyntaxHighlighter : SyntaxHighlighterBase() {
         QuintTokenTypes.NONDET, QuintTokenTypes.IF, QuintTokenTypes.ELSE,
         QuintTokenTypes.MATCH, QuintTokenTypes.AND, QuintTokenTypes.OR,
         QuintTokenTypes.ALL, QuintTokenTypes.ANY, QuintTokenTypes.IFF,
-        QuintTokenTypes.IMPLIES, QuintTokenTypes.BOOL -> KEYWORD_KEYS
+        QuintTokenTypes.IMPLIES, QuintTokenTypes.LEADS_TO, QuintTokenTypes.BOOL -> KEYWORD_KEYS
 
         // Type keywords
         QuintTokenTypes.SET, QuintTokenTypes.LIST -> CLASS_NAME_KEYS

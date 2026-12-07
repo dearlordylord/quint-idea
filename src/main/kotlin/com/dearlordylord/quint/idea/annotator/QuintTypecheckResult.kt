@@ -8,7 +8,8 @@ data class QuintTypecheckResult(
     val errors: List<QuintError>,
     val warnings: List<QuintError>,
     val modules: List<QuintModule> = emptyList(),
-    val types: Map<String, QuintTypeScheme> = emptyMap()
+    val types: Map<String, QuintTypeScheme> = emptyMap(),
+    val message: String? = null
 )
 
 data class QuintError(
@@ -84,7 +85,8 @@ object QuintTypecheckResultParser {
                 errors = raw.errors?.map { it.toQuintError() } ?: emptyList(),
                 warnings = raw.warnings?.map { it.toQuintError() } ?: emptyList(),
                 modules = raw.modules?.map { it.toQuintModule() } ?: emptyList(),
-                types = parseTypes(raw.types)
+                types = parseTypes(raw.types),
+                message = raw.message
             )
         } catch (e: JsonSyntaxException) {
             throw IllegalArgumentException("Invalid JSON: ${e.message}", e)
@@ -102,7 +104,8 @@ object QuintTypecheckResultParser {
         val errors: List<RawQuintError>?,
         val warnings: List<RawQuintError>?,
         val modules: List<RawQuintModule>?,
-        val types: Map<String, RawQuintTypeScheme>?
+        val types: Map<String, RawQuintTypeScheme>?,
+        val message: String?
     )
 
     private data class RawQuintError(

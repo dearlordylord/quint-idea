@@ -1,4 +1,4 @@
-# Expression types in Quint 0.32.0
+# Expression types in Quint 0.35.0
 
 Decision for #6: **go for a separately scoped implementation on valid immutable snapshots**. Incomplete source has no usable mapping; do not enable chained-expression completion by guessing a receiver's type from a nested identifier.
 
@@ -18,4 +18,4 @@ The Unicode/CRLF root fixture establishes code-point indices/columns in the orig
 
 The separate implementation task is [#9](https://github.com/dearlordylord/quint-idea/issues/9). It must cover bounded two-command execution, cancellation, source ownership, stale result rejection, exact receiver selection and safe behavior while typing. Its implementation is separate from #6 and from the baseline record-annotation work in #5.
 
-Primary references: [pinned CLI commands](https://github.com/quint-co/quint/blob/v0.32.0/quint/src/cli.ts), [pinned source loading](https://github.com/quint-co/quint/blob/v0.32.0/quint/src/parsing/sourceResolver.ts), [Quint 0.32.0 release](https://github.com/quint-co/quint/releases/tag/v0.32.0). The probe verifies the installed release directly rather than assuming the repository's current main matches it.
+Primary references: [pinned CLI commands](https://github.com/quint-co/quint/blob/v0.35.0/quint/src/cli.ts), [pinned source loading](https://github.com/quint-co/quint/blob/v0.35.0/quint/src/parsing/sourceResolver.ts), [Quint 0.35.0 release](https://github.com/quint-co/quint/releases/tag/v0.35.0). The probe verifies the installed release directly rather than assuming the repository's current main matches it.

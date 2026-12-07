@@ -30,6 +30,7 @@ class QuintSettingsConfigurable : Configurable {
         backgroundCheck = JCheckBox("Check Quint files in the background")
         panel = FormBuilder.createFormBuilder()
             .addLabeledComponent("Quint binary path:", quintPathField!!)
+            .addComponent(javax.swing.JLabel("Compatibility tested with Quint 0.35.0."))
             .addComponent(backgroundCheck!!)
             .addComponentFillVertically(JPanel(), 0)
             .panel

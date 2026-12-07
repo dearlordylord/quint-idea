@@ -125,6 +125,7 @@ CAP_ID          = [A-Z][a-zA-Z0-9_]*
   "or"                      { return QuintTokenTypes.OR; }
   "iff"                     { return QuintTokenTypes.IFF; }
   "implies"                 { return QuintTokenTypes.IMPLIES; }
+  "leadsTo"                 { return QuintTokenTypes.LEADS_TO; }
   "all"                     { return QuintTokenTypes.ALL; }
   "any"                     { return QuintTokenTypes.ANY; }
 
